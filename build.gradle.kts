@@ -18,6 +18,7 @@ repositories {
 eignexPublish {
     description.set("Shared schema-serialization plumbing for Eignex libraries (kumulant, klause, combo).")
     githubRepo.set("Eignex/skema")
+    dokkaSourceLinkRef.set("main")
 }
 
 // Routine checks cover JVM + Linux x64; release validation opts into every target.
@@ -35,7 +36,7 @@ kotlin {
     if (fullTargets) {
         js { browser(); nodejs() }
         wasmJs { browser(); nodejs() }
-        wasmWasi { nodejs() }
+        wasmWasi { wasmtime() }
         linuxArm64()
         macosArm64(); mingwX64()
         iosX64(); iosArm64(); iosSimulatorArm64()
@@ -54,19 +55,6 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation("com.networknt:json-schema-validator:1.5.9")
-        }
-    }
-}
-
-
-dokka {
-    dokkaSourceSets.configureEach {
-        sourceLink {
-            localDirectory.set(projectDir.resolve("src"))
-            val sub = projectDir.relativeTo(rootDir).invariantSeparatorsPath
-            val prefix = if (sub.isEmpty()) "src" else "$sub/src"
-            remoteUrl("https://github.com/Eignex/${rootProject.name}/blob/main/$prefix")
-            remoteLineSuffix.set("#L")
         }
     }
 }

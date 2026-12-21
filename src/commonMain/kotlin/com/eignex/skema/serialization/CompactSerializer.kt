@@ -116,6 +116,14 @@ open class CompactSerializer<T : Any>(
     override fun deserialize(decoder: Decoder): T {
         if (decoder !is JsonDecoder) return decoder.decodeSerializableValue(legacy)
         val (node, payload) = select(decoder.decodeJsonElement(), decoder.json.configuration.isLenient)
-        return decoder.json.decodeFromJsonElement(node.serializer, node.unwrapBody(node.decode(payload))) as T
+        val body = node.unwrapBody(node.decode(payload))
+        return try {
+            decoder.json.decodeFromJsonElement(node.serializer, body) as T
+        } catch (failure: SerializationException) {
+            throw failure
+        } catch (failure: IllegalArgumentException) {
+            // Generated serializers can propagate constructor validation failures directly.
+            throw SerializationException(failure.message, failure)
+        }
     }
 }
